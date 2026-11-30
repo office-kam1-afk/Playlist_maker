@@ -10,6 +10,12 @@
         android:name="com.example.playlistmaker.presentation.library.LibraryFragment"
         android:label="Library"
         tools:layout="@layout/fragment_library">
+
+
+        <action
+            android:id="@+id/action_libraryFragment_to_createPlaylistFragment"
+            app:destination="@id/createPlaylistFragment" />
+
         <action
             android:id="@+id/action_libraryFragment_to_playerFragment"
             app:destination="@id/playerFragment" />
@@ -32,6 +38,8 @@
         android:name="com.example.playlistmaker.presentation.player.PlayerFragment"
         android:label="Player"
         tools:layout="@layout/fragment_player">
+
+
         <argument
             android:name="trackId"
             app:argType="long" />
@@ -70,5 +78,18 @@
             android:name="previewUrl"
             app:argType="string"
             app:nullable="true" />
+
+
+        <action
+            android:id="@+id/action_playerFragment_to_createPlaylistFragment"
+            app:destination="@id/createPlaylistFragment" />
     </fragment>
+
+
+    <fragment
+        android:id="@+id/createPlaylistFragment"
+        android:name="com.example.playlistmaker.presentation.createplaylist.CreatePlaylistFragment"
+        android:label="CreatePlaylist"
+        tools:layout="@layout/fragment_create_playlist" />
+
 </navigation>

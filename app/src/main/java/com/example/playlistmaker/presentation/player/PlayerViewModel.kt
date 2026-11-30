@@ -5,8 +5,10 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.playlistmaker.domain.entity.Playlist
 import com.example.playlistmaker.domain.entity.Track
 import com.example.playlistmaker.domain.interactor.FavoritesInteractor
+import com.example.playlistmaker.domain.interactor.PlaylistInteractor
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
@@ -14,26 +16,37 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 class PlayerViewModel(
-    private val favoritesInteractor: FavoritesInteractor
+    private val favoritesInteractor: FavoritesInteractor,
+    private val playlistInteractor: PlaylistInteractor
 ) : ViewModel() {
 
     private val _screenState = MutableLiveData(PlayerScreenState())
     val screenState: LiveData<PlayerScreenState> = _screenState
+
+    private val _playlists = MutableLiveData<List<Playlist>>(emptyList())
+    val playlists: LiveData<List<Playlist>> = _playlists
+
+    private val _playlistAddResult = MutableLiveData<PlaylistAddResult?>()
+    val playlistAddResult: LiveData<PlaylistAddResult?> = _playlistAddResult
 
     private var mediaPlayer: MediaPlayer? = null
     private var isPrepared = false
     private var currentPosition = 0
     private var progressJob: Job? = null
     private var favoritesJob: Job? = null
+    private var playlistsJob: Job? = null
     private var currentTrackId: Long? = null
 
     fun initTrack(track: Track) {
+        stopPlayback()
+
         currentTrackId = track.trackId
         _screenState.value = PlayerScreenState(
             track = track,
             isTrackLoaded = true
         )
         observeFavorites()
+        observePlaylists()
     }
 
     private fun observeFavorites() {
@@ -51,6 +64,17 @@ class PlayerViewModel(
         }
     }
 
+    private fun observePlaylists() {
+        playlistsJob?.cancel()
+        playlistsJob = viewModelScope.launch {
+            playlistInteractor.getPlaylists()
+                .catch { _playlists.value = emptyList() }
+                .collect { list ->
+                    _playlists.value = list
+                }
+        }
+    }
+
     fun onFavoriteClicked() {
         val track = _screenState.value?.track ?: return
         viewModelScope.launch {
@@ -61,6 +85,23 @@ class PlayerViewModel(
                 favoritesInteractor.addToFavorites(track)
             }
         }
+    }
+
+    fun addTrackToPlaylist(playlist: Playlist) {
+        val track = _screenState.value?.track ?: return
+        viewModelScope.launch {
+            val trackId = track.trackId
+            if (trackId != null && playlist.trackIds.contains(trackId)) {
+                _playlistAddResult.value = PlaylistAddResult.AlreadyAdded(playlist.name)
+            } else {
+                playlistInteractor.addTrackToPlaylist(track, playlist)
+                _playlistAddResult.value = PlaylistAddResult.Added(playlist.name)
+            }
+        }
+    }
+
+    fun consumePlaylistAddResult() {
+        _playlistAddResult.value = null
     }
 
     fun onPlayPauseClicked() {
@@ -175,6 +216,7 @@ class PlayerViewModel(
         super.onCleared()
         progressJob?.cancel()
         favoritesJob?.cancel()
+        playlistsJob?.cancel()
         stopPlayback()
     }
 }

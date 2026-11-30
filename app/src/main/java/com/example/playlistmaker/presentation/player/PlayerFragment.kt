@@ -7,16 +7,21 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.RequestOptions
 import com.example.playlistmaker.R
 import com.example.playlistmaker.domain.entity.Track
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.button.MaterialButton
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import java.util.Locale
 
@@ -26,7 +31,7 @@ class PlayerFragment : Fragment() {
 
     private lateinit var playPauseButton: ImageView
     private lateinit var favoriteButton: ImageView
-    private lateinit var addToPlaylistButton: ImageView // ← ДОБАВЛЕНО
+    private lateinit var addToPlaylistButton: ImageView
     private lateinit var progressText: TextView
     private lateinit var coverImage: ImageView
     private lateinit var trackNameText: TextView
@@ -41,6 +46,14 @@ class PlayerFragment : Fragment() {
     private lateinit var countryLabel: TextView
     private lateinit var countryValue: TextView
 
+
+    private var overlay: View? = null
+    private var bottomSheet: LinearLayout? = null
+    private var bottomSheetBehavior: BottomSheetBehavior<LinearLayout>? = null
+    private var playlistsRecyclerView: RecyclerView? = null
+    private var newPlaylistButton: MaterialButton? = null
+    private var playlistBottomSheetAdapter: PlaylistBottomSheetAdapter? = null
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -54,14 +67,16 @@ class PlayerFragment : Fragment() {
         initViews(view)
         initToolbar(view)
         initListeners()
+        setupBottomSheet()
         observeViewModel()
+        observePlaylists()
         viewModel.initTrack(getTrackFromArgs())
     }
 
     private fun initViews(view: View) {
         playPauseButton = view.findViewById(R.id.play_pause_button)
         favoriteButton = view.findViewById(R.id.favorite_button)
-        addToPlaylistButton = view.findViewById(R.id.add_to_playlist) // ← ДОБАВЛЕНО
+        addToPlaylistButton = view.findViewById(R.id.add_to_playlist)
         progressText = view.findViewById(R.id.progress_text)
         coverImage = view.findViewById(R.id.cover_image)
         trackNameText = view.findViewById(R.id.track_name)
@@ -75,6 +90,12 @@ class PlayerFragment : Fragment() {
         genreValue = view.findViewById(R.id.genre_text)
         countryLabel = view.findViewById(R.id.country_label)
         countryValue = view.findViewById(R.id.country_text)
+
+
+        overlay = view.findViewById(R.id.overlay)
+        bottomSheet = view.findViewById(R.id.playlistsBottomSheet)
+        playlistsRecyclerView = view.findViewById(R.id.playlistsRecyclerView)
+        newPlaylistButton = view.findViewById(R.id.newPlaylistBottomSheetButton)
     }
 
     private fun initToolbar(view: View) {
@@ -84,11 +105,59 @@ class PlayerFragment : Fragment() {
 
     private fun initListeners() {
         playPauseButton.setOnClickListener { viewModel.onPlayPauseClicked() }
-
-
-        addToPlaylistButton.setOnClickListener { }
-
         favoriteButton.setOnClickListener { viewModel.onFavoriteClicked() }
+
+        addToPlaylistButton.setOnClickListener { togglePlaylistSheet() }
+
+
+        newPlaylistButton?.setOnClickListener {
+            bottomSheetBehavior?.state = BottomSheetBehavior.STATE_HIDDEN
+            findNavController().navigate(R.id.action_playerFragment_to_createPlaylistFragment)
+        }
+    }
+
+    private fun setupBottomSheet() {
+        val sheet = bottomSheet ?: return
+        val recyclerView = playlistsRecyclerView ?: return
+
+        playlistBottomSheetAdapter = PlaylistBottomSheetAdapter { playlist ->
+            viewModel.addTrackToPlaylist(playlist)
+        }
+        recyclerView.layoutManager = LinearLayoutManager(requireContext())
+        recyclerView.adapter = playlistBottomSheetAdapter
+
+        bottomSheetBehavior = BottomSheetBehavior.from(sheet).apply {
+            state = BottomSheetBehavior.STATE_HIDDEN
+        }
+
+        bottomSheetBehavior?.addBottomSheetCallback(
+            object : BottomSheetBehavior.BottomSheetCallback() {
+                override fun onStateChanged(bottomSheet: View, newState: Int) {
+                    when (newState) {
+                        BottomSheetBehavior.STATE_HIDDEN -> {
+                            overlay?.visibility = View.GONE
+                        }
+                        else -> {
+                            overlay?.visibility = View.VISIBLE
+                        }
+                    }
+                }
+
+                override fun onSlide(bottomSheet: View, slideOffset: Float) {
+
+                    overlay?.alpha = slideOffset.coerceIn(0f, 1f)
+                }
+            }
+        )
+    }
+
+    private fun togglePlaylistSheet() {
+        val behavior = bottomSheetBehavior ?: return
+        behavior.state = if (behavior.state == BottomSheetBehavior.STATE_HIDDEN) {
+            BottomSheetBehavior.STATE_EXPANDED
+        } else {
+            BottomSheetBehavior.STATE_HIDDEN
+        }
     }
 
     private fun observeViewModel() {
@@ -112,6 +181,37 @@ class PlayerFragment : Fragment() {
                     themeColor(com.google.android.material.R.attr.colorOnSurface)
                 )
             }
+        }
+    }
+
+    private fun observePlaylists() {
+
+        viewModel.playlists.observe(viewLifecycleOwner) { playlists ->
+            playlistBottomSheetAdapter?.submitList(playlists)
+        }
+
+
+        viewModel.playlistAddResult.observe(viewLifecycleOwner) { result ->
+            when (result) {
+                is PlaylistAddResult.Added -> {
+                    Toast.makeText(
+                        requireContext(),
+                        getString(R.string.added_to_playlist, result.playlistName),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    bottomSheetBehavior?.state = BottomSheetBehavior.STATE_HIDDEN
+                }
+                is PlaylistAddResult.AlreadyAdded -> {
+                    Toast.makeText(
+                        requireContext(),
+                        getString(R.string.already_in_playlist, result.playlistName),
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                }
+                null -> {}
+            }
+            viewModel.consumePlaylistAddResult()
         }
     }
 
@@ -146,6 +246,7 @@ class PlayerFragment : Fragment() {
                 .placeholder(R.drawable.ic_placeholder)
                 .error(R.drawable.ic_placeholder)
                 .centerCrop()
+                .override(512, 512)
                 .apply(RequestOptions().transform(RoundedCorners(8)))
                 .into(coverImage)
         } else {

@@ -13,6 +13,7 @@
     <color name="icon_color">#888888</color>
     <color name="gray_500">#9E9E9E</color>
 
+
     <color name="gray_search_Pole">#e6e8eb</color>
     <color name="gray_search">#9AA0A6</color>
     <color name="primary_text_dark">#FFFFFF</color>
@@ -23,9 +24,12 @@
     <color name="button_retry_text">#FFFFFF</color>
     <color name="button_icon_color">@color/black</color>
 
-
+    <color name="button_create_blue">#3F51B5</color>
+    <color name="button_create_disabled">#9E9E9E</color>
     <color name="switch_thumb_color">#CCCCCC</color>
     <color name="switch_track_color">#E0E0E0</color>
+    <color name="box_stroke_default">#BDBDBD</color>
+    <color name="box_stroke_focused">#3F51B5</color>
     <color name="switch_color">#cecfd2</color>
     <color name="switch_color1">#f0f1f3</color>
     <color name="accent">#00C853</color>
