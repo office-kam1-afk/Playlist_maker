@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -25,6 +26,7 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
+
         <TextView
             android:id="@+id/playlistName"
             android:layout_width="match_parent"
@@ -32,9 +34,10 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="16sp"
-            android:textStyle="bold"
+            android:textSize="12sp"
+            android:textStyle="normal"
             tools:text="Best songs 2021" />
+
 
         <TextView
             android:id="@+id/playlistTracksCount"
@@ -42,8 +45,10 @@
             android:layout_height="wrap_content"
             android:alpha="0.6"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="13sp"
+            android:textSize="12sp"
+            android:textStyle="normal"
             tools:text="98 треков" />
+
     </LinearLayout>
 
 </LinearLayout>

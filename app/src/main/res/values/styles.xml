@@ -56,6 +56,10 @@
 
         <item name="cornerSize">8dp</item>
     </style>
+    <style name="RoundedCorners" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">8dp</item>
+    </style>
     <style name="CreatePlaylistTextInputStyle" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
 
         <item name="boxStrokeColor">@color/text_input_box_stroke</item>
