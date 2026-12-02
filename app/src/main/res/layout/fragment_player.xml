@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
+<androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
-    android:fillViewport="true">
+    android:background="?attr/colorSurface">
 
-
+    <!-- ===== Контент экрана «Аудиоплеер» ===== -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="?attr/colorSurface"
+        android:fillViewport="true">
 
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
@@ -31,9 +35,7 @@
             app:layout_constraintDimensionRatio="1:1"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/toolbar"
-            />
-
+            app:layout_constraintTop_toBottomOf="@id/toolbar" />
 
         <TextView
             android:id="@+id/track_name"
@@ -49,7 +51,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/cover_image" />
 
-
         <TextView
             android:id="@+id/artist_name"
             android:layout_width="0dp"
@@ -62,7 +63,6 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/track_name" />
-
 
         <LinearLayout
             android:id="@+id/controls_layout"
@@ -77,7 +77,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/artist_name">
 
-
             <ImageView
                 android:id="@+id/add_to_playlist"
                 android:layout_width="56dp"
@@ -86,7 +85,8 @@
                 android:contentDescription="Добавить в плейлист"
                 android:src="@drawable/ic_playlist"
                 android:scaleType="fitXY"
-                 />
+                app:tint="?attr/colorOnSurface" />
+
             <View
                 android:layout_width="0dp"
                 android:layout_height="0dp"
@@ -115,9 +115,8 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="В избранное"
                 android:src="@drawable/ic_like"
-                 />
+                app:tint="?attr/colorOnSurface" />
         </LinearLayout>
-
 
         <TextView
             android:id="@+id/progress_text"
@@ -129,7 +128,6 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/controls_layout" />
-
 
         <LinearLayout
             android:id="@+id/info_layout"
@@ -146,9 +144,7 @@
             app:layout_constraintTop_toBottomOf="@id/progress_text"
             app:layout_constraintVertical_bias="0.0">
 
-
             <LinearLayout
-
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
@@ -159,11 +155,9 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-
                     android:text="Длительность"
                     android:textColor="@color/ic_color"
-                    android:textSize="13sp"
-                    />
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/duration_value"
@@ -172,10 +166,8 @@
                     android:layout_weight="1"
                     android:gravity="end"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="13sp"
-                    />
+                    android:textSize="13sp" />
             </LinearLayout>
-
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -190,8 +182,7 @@
                     android:layout_weight="1"
                     android:text="Альбом"
                     android:textColor="@color/ic_color"
-                    android:textSize="13sp"
-                    />
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/album_name"
@@ -202,7 +193,6 @@
                     android:textColor="?attr/colorOnSurface"
                     android:textSize="13sp" />
             </LinearLayout>
-
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -217,8 +207,7 @@
                     android:layout_weight="1"
                     android:text="Год"
                     android:textColor="@color/ic_color"
-                    android:textSize="13sp"
-                    />
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/year_text"
@@ -243,8 +232,7 @@
                     android:layout_weight="1"
                     android:text="Жанр"
                     android:textColor="@color/ic_color"
-                    android:textSize="13sp"
-                    />
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/genre_text"
@@ -269,8 +257,7 @@
                     android:layout_weight="1"
                     android:text="Страна"
                     android:textColor="@color/ic_color"
-                    android:textSize="13sp"
-                    />
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/country_text"
@@ -282,5 +269,64 @@
                     android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
-
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+       <View
+        android:id="@+id/overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#99000000"
+        android:visibility="gone" />
+
+     <LinearLayout
+        android:id="@+id/playlistsBottomSheet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bottom_sheet_bg"
+        android:backgroundTint="?attr/colorSurface"
+        android:orientation="vertical"
+        android:paddingBottom="16dp"
+        app:behavior_hideable="true"
+        app:behavior_peekHeight="240dp"
+        app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
+
+        <View
+            android:layout_width="32dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="12dp"
+            android:background="#BDBDBD" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/add_to_playlist_title"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="18sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/newPlaylistBottomSheetButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp"
+            android:text="@string/new_playlist"
+            android:textAllCaps="false"
+            android:textColor="?attr/colorSurface"
+            app:backgroundTint="?attr/colorOnSurface"
+            app:cornerRadius="18dp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/playlistsRecyclerView"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:layout_marginTop="16dp"
+            android:clipToPadding="false"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp" />
+
+    </LinearLayout>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

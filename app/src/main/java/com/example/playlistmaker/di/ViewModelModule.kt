@@ -1,5 +1,6 @@
 package com.example.playlistmaker.di
 
+import com.example.playlistmaker.presentation.createplaylist.CreatePlaylistViewModel
 import com.example.playlistmaker.presentation.library.favorites.FavoritesViewModel
 import com.example.playlistmaker.presentation.library.playlists.PlaylistsViewModel
 import com.example.playlistmaker.presentation.player.PlayerViewModel
@@ -10,8 +11,9 @@ import org.koin.dsl.module
 
 val viewModelModule = module {
     viewModel { SearchViewModel(get(), get()) }
-    viewModel { PlayerViewModel(get()) }
+    viewModel { PlayerViewModel(get(), get()) }
     viewModel { SettingsViewModel(get()) }
-    viewModel { PlaylistsViewModel() }
+    viewModel { PlaylistsViewModel(get()) }
     viewModel { FavoritesViewModel(get()) }
+    viewModel { CreatePlaylistViewModel(get()) }
 }

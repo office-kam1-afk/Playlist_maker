@@ -4,6 +4,9 @@ import android.content.Context
 import androidx.room.Room
 import com.example.playlistmaker.data.db.AppDatabase
 import com.example.playlistmaker.data.db.FavoritesDao
+import com.example.playlistmaker.data.db.PlaylistDao
+import com.example.playlistmaker.data.db.PlaylistTrackDao
+
 import com.example.playlistmaker.data.network.ITunesApiService
 import com.example.playlistmaker.data.prefs.PreferencesDataSource
 import com.example.playlistmaker.data.repository_impl.HistoryRepositoryImpl
@@ -24,9 +27,9 @@ val dataModule = module {
         val context = get<Context>()
         context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
     }
-
+    single<PlaylistDao> { get<AppDatabase>().playlistDao() }
+    single<PlaylistTrackDao> { get<AppDatabase>().playlistTrackDao() }
     single { PreferencesDataSource(get()) }
-
 
     single {
         Room.databaseBuilder(
@@ -37,6 +40,8 @@ val dataModule = module {
     }
 
     single<FavoritesDao> { get<AppDatabase>().favoritesDao() }
+    single<PlaylistDao> { get<AppDatabase>().playlistDao() }
+    single<PlaylistTrackDao> { get<AppDatabase>().playlistTrackDao() }
 
     single<ITunesApiService> {
         Retrofit.Builder()

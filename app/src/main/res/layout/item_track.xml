@@ -18,31 +18,32 @@
         android:contentDescription="@string/track_cover"
         app:srcCompat="@drawable/ic_placeholder" />
 
-
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:orientation="vertical"
         android:layout_marginStart="12dp"
-
         android:layout_marginEnd="8dp">
+
 
         <TextView
             android:id="@+id/track_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="16sp"
+            android:textSize="12sp"
+            android:textStyle="normal"
             android:textColor="?attr/colorOnSurface"
             android:maxLines="1"
-            android:ellipsize="end"
-            android:textStyle="bold" />
+            android:ellipsize="end" />
+
 
         <TextView
             android:id="@+id/artist_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="14sp"
+            android:textSize="12sp"
+            android:textStyle="normal"
             android:textColor="?attr/colorOnSurface"
             android:alpha="0.6"
             android:maxLines="1"
@@ -55,11 +56,13 @@
         android:id="@+id/track_duration"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="14sp"
+        android:textSize="12sp"
+        android:textStyle="normal"
         android:textColor="?attr/colorOnSurface"
         android:alpha="0.6"
         android:layout_marginEnd="8dp"
         tools:text="03:45" />
+
     <ImageView
         android:layout_width="24dp"
         android:layout_height="24dp"

@@ -37,6 +37,7 @@ class TrackAdapter(
             .load(track.artworkUrl100)
             .centerCrop()
             .placeholder(R.drawable.ic_placeholder)
+            .override(100, 100) // ✅ ДОБАВИТЬ: ограничить размер
             .into(holder.trackImage)
 
         holder.itemView.setOnClickListener {

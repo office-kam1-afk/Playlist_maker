@@ -11,6 +11,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 class SearchViewModel(
@@ -23,6 +24,7 @@ class SearchViewModel(
 
     private var searchJob: Job? = null
     private var clickJob: Job? = null
+    private var historyJob: Job? = null
 
     companion object {
         private const val SEARCH_DEBOUNCE_MS = 500L
@@ -38,45 +40,73 @@ class SearchViewModel(
         }
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            delay(SEARCH_DEBOUNCE_MS) // Debounce для поиска
+            delay(SEARCH_DEBOUNCE_MS)
+            if (!isActive) return@launch
             _screenState.value = SearchScreenState.Loading
             try {
                 searchInteractor.searchTracks(trimmed)
-                    .catch { _screenState.value = SearchScreenState.Error }
+                    .catch { e ->
+                        if (e !is CancellationException) {
+                            _screenState.value = SearchScreenState.Error
+                        }
+                    }
                     .collect { tracks ->
-                        if (tracks.isEmpty()) _screenState.value = SearchScreenState.Empty
-                        else _screenState.value = SearchScreenState.Content(tracks)
+                        if (!isActive) return@collect
+                        if (tracks.isEmpty()) {
+                            _screenState.value = SearchScreenState.Empty
+                        } else {
+                            _screenState.value = SearchScreenState.Content(tracks)
+                        }
                     }
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: Exception) {
+                _screenState.value = SearchScreenState.Error
             }
         }
     }
 
     fun showHistory() {
-         viewModelScope.launch {
+        historyJob?.cancel()
+        historyJob = viewModelScope.launch {
+            if (!isActive) return@launch
             val history = historyInteractor.getHistory()
-            _screenState.value = if (history.isEmpty()) SearchScreenState.Default
-            else SearchScreenState.History(history)
+            if (!isActive) return@launch
+            _screenState.value = if (history.isEmpty()) {
+                SearchScreenState.Default
+            } else {
+                SearchScreenState.History(history)
+            }
         }
     }
 
     fun onTrackClicked(track: Track): Boolean {
         if (clickJob?.isActive == true) return false
-       viewModelScope.launch {
+
+        viewModelScope.launch {
             historyInteractor.addToHistory(track)
         }
 
+        clickJob?.cancel()
         clickJob = viewModelScope.launch {
             delay(CLICK_DEBOUNCE_MS)
             clickJob = null
         }
         return true
     }
+
     fun onClearHistoryClicked() {
-                viewModelScope.launch {
+        viewModelScope.launch {
             historyInteractor.clearHistory()
             showHistory()
         }
+    }
+
+
+    override fun onCleared() {
+        super.onCleared()
+        searchJob?.cancel()
+        clickJob?.cancel()
+        historyJob?.cancel()
     }
 }

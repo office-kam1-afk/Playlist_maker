@@ -4,17 +4,24 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.playlistmaker.R
 import com.google.android.material.button.MaterialButton
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class PlaylistsFragment : Fragment() {
 
-    companion object{
-        fun newInstance(): PlaylistsFragment {
-            return PlaylistsFragment()
-        }
+    private val viewModel: PlaylistsViewModel by viewModel()
+
+    private lateinit var recyclerView: RecyclerView
+    private lateinit var emptyPlaceholder: View
+    private lateinit var adapter: PlaylistAdapter
+
+    companion object {
+        fun newInstance(): PlaylistsFragment = PlaylistsFragment()
     }
 
     override fun onCreateView(
@@ -28,8 +35,30 @@ class PlaylistsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        view.findViewById<MaterialButton>(R.id.newPlaylistButton)?.setOnClickListener {
-            Toast.makeText(requireContext(), R.string.new_playlist, Toast.LENGTH_SHORT).show()
+        recyclerView = view.findViewById(R.id.playlistsRecyclerView)
+        emptyPlaceholder = view.findViewById(R.id.emptyPlaceholder)
+        val newPlaylistButton = view.findViewById<MaterialButton>(R.id.newPlaylistButton)
+
+        adapter = PlaylistAdapter { /* переход на экран плейлиста — не в этой задаче */ }
+        recyclerView.layoutManager = GridLayoutManager(requireContext(), 2)
+        recyclerView.adapter = adapter
+
+        newPlaylistButton.setOnClickListener {
+            findNavController().navigate(R.id.action_libraryFragment_to_createPlaylistFragment)
+        }
+
+        viewModel.screenState.observe(viewLifecycleOwner) { state ->
+            when (state) {
+                is PlaylistsScreenState.Empty -> {
+                    emptyPlaceholder.visibility = View.VISIBLE
+                    recyclerView.visibility = View.GONE
+                }
+                is PlaylistsScreenState.Content -> {
+                    emptyPlaceholder.visibility = View.GONE
+                    recyclerView.visibility = View.VISIBLE
+                    adapter.submitList(state.playlists)
+                }
+            }
         }
     }
 }
