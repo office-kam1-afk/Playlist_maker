@@ -13,9 +13,7 @@ import com.google.android.material.button.MaterialButton
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class PlaylistsFragment : Fragment() {
-
     private val viewModel: PlaylistsViewModel by viewModel()
-
     private lateinit var recyclerView: RecyclerView
     private lateinit var emptyPlaceholder: View
     private lateinit var adapter: PlaylistAdapter
@@ -24,22 +22,19 @@ class PlaylistsFragment : Fragment() {
         fun newInstance(): PlaylistsFragment = PlaylistsFragment()
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.fragment_playlists, container, false)
-    }
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? =
+        inflater.inflate(R.layout.fragment_playlists, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         recyclerView = view.findViewById(R.id.playlistsRecyclerView)
         emptyPlaceholder = view.findViewById(R.id.emptyPlaceholder)
         val newPlaylistButton = view.findViewById<MaterialButton>(R.id.newPlaylistButton)
 
-        adapter = PlaylistAdapter { /* переход на экран плейлиста — не в этой задаче */ }
+        adapter = PlaylistAdapter { playlist ->
+            val bundle = Bundle().apply { putLong("playlistId", playlist.id) }
+            findNavController().navigate(R.id.action_libraryFragment_to_playlistFragment, bundle)
+        }
         recyclerView.layoutManager = GridLayoutManager(requireContext(), 2)
         recyclerView.adapter = adapter
 

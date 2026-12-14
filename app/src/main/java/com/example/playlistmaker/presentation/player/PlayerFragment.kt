@@ -185,13 +185,15 @@ class PlayerFragment : Fragment() {
     }
 
     private fun observePlaylists() {
-
         viewModel.playlists.observe(viewLifecycleOwner) { playlists ->
             playlistBottomSheetAdapter?.submitList(playlists)
         }
 
-
         viewModel.playlistAddResult.observe(viewLifecycleOwner) { result ->
+            // ⚠️ ИСПРАВЛЕНИЕ: Если событие уже обработано (пришел null),
+            // просто выходим из observer'а. Это предотвращает бесконечный цикл.
+            if (result == null) return@observe
+
             when (result) {
                 is PlaylistAddResult.Added -> {
                     Toast.makeText(
@@ -207,10 +209,9 @@ class PlayerFragment : Fragment() {
                         getString(R.string.already_in_playlist, result.playlistName),
                         Toast.LENGTH_SHORT
                     ).show()
-
                 }
-                null -> {}
             }
+            // Сбрасываем состояние только после реальной обработки
             viewModel.consumePlaylistAddResult()
         }
     }

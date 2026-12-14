@@ -10,15 +10,15 @@
         android:name="com.example.playlistmaker.presentation.library.LibraryFragment"
         android:label="Library"
         tools:layout="@layout/fragment_library">
-
-
         <action
             android:id="@+id/action_libraryFragment_to_createPlaylistFragment"
             app:destination="@id/createPlaylistFragment" />
-
         <action
             android:id="@+id/action_libraryFragment_to_playerFragment"
             app:destination="@id/playerFragment" />
+        <action
+            android:id="@+id/action_libraryFragment_to_playlistFragment"
+            app:destination="@id/playlistFragment" />
     </fragment>
 
     <fragment
@@ -38,58 +38,43 @@
         android:name="com.example.playlistmaker.presentation.player.PlayerFragment"
         android:label="Player"
         tools:layout="@layout/fragment_player">
-
-
-        <argument
-            android:name="trackId"
-            app:argType="long" />
-        <argument
-            android:name="trackName"
-            app:argType="string"
-            app:nullable="true" />
-        <argument
-            android:name="artistName"
-            app:argType="string"
-            app:nullable="true" />
-        <argument
-            android:name="trackTimeMillis"
-            app:argType="long" />
-        <argument
-            android:name="artworkUrl100"
-            app:argType="string"
-            app:nullable="true" />
-        <argument
-            android:name="collectionName"
-            app:argType="string"
-            app:nullable="true" />
-        <argument
-            android:name="releaseDate"
-            app:argType="string"
-            app:nullable="true" />
-        <argument
-            android:name="primaryGenreName"
-            app:argType="string"
-            app:nullable="true" />
-        <argument
-            android:name="country"
-            app:argType="string"
-            app:nullable="true" />
-        <argument
-            android:name="previewUrl"
-            app:argType="string"
-            app:nullable="true" />
-
-
+        <argument android:name="trackId" app:argType="long" />
+        <argument android:name="trackName" app:argType="string" app:nullable="true" />
+        <argument android:name="artistName" app:argType="string" app:nullable="true" />
+        <argument android:name="trackTimeMillis" app:argType="long" />
+        <argument android:name="artworkUrl100" app:argType="string" app:nullable="true" />
+        <argument android:name="collectionName" app:argType="string" app:nullable="true" />
+        <argument android:name="releaseDate" app:argType="string" app:nullable="true" />
+        <argument android:name="primaryGenreName" app:argType="string" app:nullable="true" />
+        <argument android:name="country" app:argType="string" app:nullable="true" />
+        <argument android:name="previewUrl" app:argType="string" app:nullable="true" />
         <action
             android:id="@+id/action_playerFragment_to_createPlaylistFragment"
             app:destination="@id/createPlaylistFragment" />
     </fragment>
 
-
     <fragment
         android:id="@+id/createPlaylistFragment"
         android:name="com.example.playlistmaker.presentation.createplaylist.CreatePlaylistFragment"
         android:label="CreatePlaylist"
-        tools:layout="@layout/fragment_create_playlist" />
+        tools:layout="@layout/fragment_create_playlist">
+        <argument android:name="playlistId" app:argType="long" android:defaultValue="0L" />
+        <argument android:name="playlistName" app:argType="string" app:nullable="true" android:defaultValue="@null" />
+        <argument android:name="playlistDescription" app:argType="string" app:nullable="true" android:defaultValue="@null" />
+        <argument android:name="playlistCoverPath" app:argType="string" app:nullable="true" android:defaultValue="@null" />
+    </fragment>
 
+    <fragment
+        android:id="@+id/playlistFragment"
+        android:name="com.example.playlistmaker.presentation.playlist.PlaylistFragment"
+        android:label="Playlist"
+        tools:layout="@layout/fragment_playlist">
+        <argument android:name="playlistId" app:argType="long" />
+        <action
+            android:id="@+id/action_playlistFragment_to_playerFragment"
+            app:destination="@id/playerFragment" />
+        <action
+            android:id="@+id/action_playlistFragment_to_createPlaylistFragment"
+            app:destination="@id/createPlaylistFragment" />
+    </fragment>
 </navigation>

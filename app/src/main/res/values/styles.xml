@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <!-- ===== Цвета диалога: одинаковые в светлой и тёмной теме ===== -->
+    <color name="dialog_surface">#FFFFFF</color>
+    <color name="dialog_on_surface">#1A1B22</color>
+    <color name="dialog_accent">#3772E7</color>
+
     <style name="ToolbarTitleStyle" parent="TextAppearance.Widget.AppCompat.Toolbar.Title">
         <item name="android:textSize">22sp</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-
     </style>
 
     <style name="PrimaryButtonStyle" parent="Widget.MaterialComponents.Button.UnelevatedButton">
@@ -13,15 +17,13 @@
         <item name="android:textColor">@color/button_text</item>
         <item name="android:textSize">22sp</item>
         <item name="android:insetTop">0dp</item>
-
         <item name="android:insetBottom">0dp</item>
         <item name="cornerRadius">16dp</item>
         <item name="iconPadding">16dp</item>
         <item name="iconTint">@color/button_icon_color</item>
-
         <item name="android:stateListAnimator">@null</item>
-
     </style>
+
     <style name="CustomTabTextAppearance" parent="TextAppearance.Design.Tab">
         <item name="android:textSize">16sp</item>
         <item name="android:textAllCaps">false</item>
@@ -42,7 +44,6 @@
         <item name="android:background">?attr/selectableItemBackground</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
-
         <item name="android:minHeight">56dp</item>
     </style>
 
@@ -53,36 +54,64 @@
 
     <style name="RoundedCornerImage8dp" parent="">
         <item name="cornerFamily">rounded</item>
-
         <item name="cornerSize">8dp</item>
     </style>
+
     <style name="RoundedCorners" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">8dp</item>
     </style>
+
     <style name="CreatePlaylistTextInputStyle" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
-
         <item name="boxStrokeColor">@color/text_input_box_stroke</item>
-
         <item name="hintTextColor">@color/box_stroke_focused</item>
-
         <item name="android:textColorHint">@color/box_stroke_default</item>
-
         <item name="boxCornerRadiusTopStart">8dp</item>
         <item name="boxCornerRadiusTopEnd">8dp</item>
         <item name="boxCornerRadiusBottomStart">8dp</item>
         <item name="boxCornerRadiusBottomEnd">8dp</item>
-
         <item name="boxStrokeWidth">1.5dp</item>
         <item name="boxStrokeWidthFocused">2dp</item>
     </style>
+
     <style name="SettingsTextStyle">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
         <item name="android:textSize">22sp</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
-
         <item name="android:fontFamily">sans-serif</item>
     </style>
+
+    <!-- ===== Диалог: всегда белая карточка, чёрный текст, синие кнопки ===== -->
+    <style name="PlaylistMaker.Dialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorSurface">@color/dialog_surface</item>
+        <item name="colorOnSurface">@color/dialog_on_surface</item>
+        <item name="colorPrimary">@color/dialog_accent</item>
+        <item name="android:colorBackground">@color/dialog_surface</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/PlaylistMaker.Dialog.Title</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/PlaylistMaker.Dialog.Body</item>
+        <item name="buttonBarPositiveButtonStyle">@style/PlaylistMaker.Dialog.Button</item>
+        <item name="buttonBarNegativeButtonStyle">@style/PlaylistMaker.Dialog.Button</item>
+        <item name="buttonBarNeutralButtonStyle">@style/PlaylistMaker.Dialog.Button</item>
+    </style>
+
+    <style name="PlaylistMaker.Dialog.Title" parent="MaterialAlertDialog.MaterialComponents.Title.Text">
+        <item name="android:textColor">@color/dialog_on_surface</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="PlaylistMaker.Dialog.Body" parent="MaterialAlertDialog.MaterialComponents.Body.Text">
+        <item name="android:textColor">@color/dialog_on_surface</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="PlaylistMaker.Dialog.Button" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/dialog_accent</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="rippleColor">@color/dialog_accent</item>
+    </style>
+
 </resources>
