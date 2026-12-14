@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- ===== Цвета диалога: одинаковые в светлой и тёмной теме ===== -->
+
     <color name="dialog_surface">#FFFFFF</color>
     <color name="dialog_on_surface">#1A1B22</color>
     <color name="dialog_accent">#3772E7</color>
@@ -83,7 +83,7 @@
         <item name="android:fontFamily">sans-serif</item>
     </style>
 
-    <!-- ===== Диалог: всегда белая карточка, чёрный текст, синие кнопки ===== -->
+
     <style name="PlaylistMaker.Dialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
         <item name="colorSurface">@color/dialog_surface</item>
         <item name="colorOnSurface">@color/dialog_on_surface</item>

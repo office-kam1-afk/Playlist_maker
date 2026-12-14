@@ -263,8 +263,7 @@ class PlaylistFragment : Fragment() {
         findNavController().navigate(R.id.action_playlistFragment_to_playerFragment, b)
     }
 
-    /** ИСПРАВЛЕНИЕ: оверлей R.style.PlaylistMaker_Dialog даёт белую карточку и чёрный текст в любой теме. */
-    private fun showDeleteTrackDialog(t: Track) {
+        private fun showDeleteTrackDialog(t: Track) {
         val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.PlaylistMaker_Dialog)
             .setMessage("Хотите удалить трек?")
             .setNegativeButton("НЕТ") { d, _ -> d.dismiss() }
@@ -273,7 +272,7 @@ class PlaylistFragment : Fragment() {
         dialog.window?.setDimAmount(DIALOG_DIM)
     }
 
-    /** Диалог удаления плейлиста — в том же светлом стиле. */
+
     private fun showDeletePlaylistDialog() {
         val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.PlaylistMaker_Dialog)
             .setTitle("Удалить плейлист")

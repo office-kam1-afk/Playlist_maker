@@ -29,6 +29,6 @@
     <color name="switch_color1">#f0f1f3</color>
     <color name="accent">#00C853</color>
     <color name="gray_light">#E0E0E0</color>
-    <!-- Шапка экрана «Плейлист»: одинаковая в светлой и тёмной теме -->
+
     <color name="playlist_background">#E6E8EB</color>
 </resources>

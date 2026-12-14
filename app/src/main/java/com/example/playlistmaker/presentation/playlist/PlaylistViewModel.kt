@@ -105,7 +105,7 @@ class PlaylistViewModel(
     }
 
     companion object {
-        /** Сумма trackTimeMillis → минуты по маске "mm" (подсказка из задания). */
+
         fun formatTotalMinutes(tracks: List<Track>): String {
             val durationSum = tracks.sumOf { it.trackTimeMillis ?: 0L }
             val fmt = SimpleDateFormat("mm", Locale.getDefault())

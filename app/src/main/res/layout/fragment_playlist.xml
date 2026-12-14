@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="@color/playlist_background">
 
-    <!-- ===== Шапка: всегда светло-серая с чёрным текстом (обе темы) ===== -->
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
@@ -124,7 +124,7 @@
         </ScrollView>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- ===== Шторка треков: фон следует теме (белый / #1A1B22) ===== -->
+
     <LinearLayout
         android:id="@+id/tracksBottomSheet"
         android:layout_width="match_parent"
@@ -173,7 +173,7 @@
         android:background="#99000000"
         android:visibility="gone" />
 
-    <!-- ===== Шторка меню: фон следует теме ===== -->
+
     <LinearLayout
         android:id="@+id/menuBottomSheet"
         android:layout_width="match_parent"

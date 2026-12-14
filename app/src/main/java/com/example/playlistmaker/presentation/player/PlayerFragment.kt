@@ -190,8 +190,7 @@ class PlayerFragment : Fragment() {
         }
 
         viewModel.playlistAddResult.observe(viewLifecycleOwner) { result ->
-            // ⚠️ ИСПРАВЛЕНИЕ: Если событие уже обработано (пришел null),
-            // просто выходим из observer'а. Это предотвращает бесконечный цикл.
+
             if (result == null) return@observe
 
             when (result) {
@@ -211,7 +210,7 @@ class PlayerFragment : Fragment() {
                     ).show()
                 }
             }
-            // Сбрасываем состояние только после реальной обработки
+
             viewModel.consumePlaylistAddResult()
         }
     }

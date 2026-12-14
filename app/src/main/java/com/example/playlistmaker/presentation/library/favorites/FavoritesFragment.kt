@@ -37,7 +37,7 @@ class FavoritesFragment : Fragment() {
         recyclerView = view.findViewById(R.id.recyclerView)
         emptyPlaceholder = view.findViewById(R.id.emptyPlaceholder)
 
-        // ✅ ИСПРАВЛЕНИЕ: используем именованный аргумент onTrackClick
+
         adapter = TrackAdapter(onTrackClick = { track -> onTrackClicked(track) })
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         recyclerView.adapter = adapter

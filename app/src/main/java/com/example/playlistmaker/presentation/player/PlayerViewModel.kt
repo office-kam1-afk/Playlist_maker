@@ -101,8 +101,7 @@ class PlayerViewModel(
     }
 
     fun consumePlaylistAddResult() {
-        // ИСПРАВЛЕНИЕ: Дергаем setValue только если значение еще не null.
-        // Это гарантирует, что LiveData не отправит повторное уведомление подписчикам.
+
         if (_playlistAddResult.value != null) {
             _playlistAddResult.value = null
         }
