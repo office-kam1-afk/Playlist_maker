@@ -88,9 +88,11 @@ class PlaylistRepositoryImpl(
         cleanupOrphanedTracks()
     }
 
+
     override fun getTracksByIds(trackIds: List<Long>): Flow<List<Track>> =
         playlistTrackDao.getAllTracks().map { entities ->
-            entities.filter { it.trackId in trackIds }.map { it.toTrack() }
+            val byId = entities.associateBy { it.trackId }
+            trackIds.asReversed().mapNotNull { id -> byId[id]?.toTrack() }
         }
 
     private suspend fun cleanupOrphanedTracks() {

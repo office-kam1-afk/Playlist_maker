@@ -69,7 +69,6 @@ class PlaylistFragment : Fragment() {
     private fun initViews(view: View) {
         val toolbar = view.findViewById<Toolbar>(R.id.toolbar)
         toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
-        // Гарантированно чёрная стрелка в обеих темах
         toolbar.navigationIcon?.mutate()?.setTint(
             ContextCompat.getColor(requireContext(), R.color.black)
         )
@@ -177,7 +176,7 @@ class PlaylistFragment : Fragment() {
                         type = "text/plain"
                         putExtra(Intent.EXTRA_TEXT, e.text)
                     }
-                    startActivity(Intent.createChooser(intent, getString(R.string.share_app)))
+                   startActivity(Intent.createChooser(intent, getString(R.string.share_playlist_chooser_title)))
                 }
                 is PlaylistEvent.ShareEmpty ->
                     Toast.makeText(
@@ -211,9 +210,10 @@ class PlaylistFragment : Fragment() {
             playlistDescription.visibility = View.VISIBLE
         }
 
-        val minutes = PlaylistViewModel.formatTotalMinutes(tracks)
+        val minutes = PlaylistViewModel.totalMinutes(tracks).toInt()
+        val minutesText = resources.getQuantityString(R.plurals.minutes_count, minutes, minutes)
         val countText = resources.getQuantityString(R.plurals.tracks_count, tracks.size, tracks.size)
-        playlistDurationCount.text = "$minutes минут • $countText"
+        playlistDurationCount.text = "$minutesText • $countText"
 
         if (p.coverPath != null) {
             coverImage.scaleType = ImageView.ScaleType.CENTER_CROP
@@ -263,7 +263,7 @@ class PlaylistFragment : Fragment() {
         findNavController().navigate(R.id.action_playlistFragment_to_playerFragment, b)
     }
 
-        private fun showDeleteTrackDialog(t: Track) {
+    private fun showDeleteTrackDialog(t: Track) {
         val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.PlaylistMaker_Dialog)
             .setMessage("Хотите удалить трек?")
             .setNegativeButton("НЕТ") { d, _ -> d.dismiss() }
@@ -271,7 +271,6 @@ class PlaylistFragment : Fragment() {
             .show()
         dialog.window?.setDimAmount(DIALOG_DIM)
     }
-
 
     private fun showDeletePlaylistDialog() {
         val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.PlaylistMaker_Dialog)

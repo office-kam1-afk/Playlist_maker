@@ -36,17 +36,21 @@ class PlaylistViewModel(
     private var playlistJob: Job? = null
     private var tracksJob: Job? = null
 
+       private var isDeleted = false
+
     fun loadPlaylist(playlistId: Long) {
         if (playlistId <= 0L) {
             _state.value = PlaylistScreenState.Error
             return
         }
+        isDeleted = false
         playlistJob?.cancel()
         tracksJob?.cancel()
         playlistJob = viewModelScope.launch {
             playlistInteractor.getPlaylistById(playlistId).collect { loaded ->
                 if (loaded == null) {
-                    _state.value = PlaylistScreenState.Error
+
+                    if (!isDeleted) _state.value = PlaylistScreenState.Error
                     return@collect
                 }
                 playlist = loaded
@@ -95,6 +99,7 @@ class PlaylistViewModel(
     fun deletePlaylist() {
         val p = playlist ?: return
         viewModelScope.launch {
+            isDeleted = true
             playlistInteractor.deletePlaylist(p)
             _event.value = PlaylistEvent.Back
         }
@@ -106,12 +111,8 @@ class PlaylistViewModel(
 
     companion object {
 
-        fun formatTotalMinutes(tracks: List<Track>): String {
-            val durationSum = tracks.sumOf { it.trackTimeMillis ?: 0L }
-            val fmt = SimpleDateFormat("mm", Locale.getDefault())
-            fmt.timeZone = TimeZone.getTimeZone("UTC")
-            return fmt.format(Date(durationSum))
-        }
+        fun totalMinutes(tracks: List<Track>): Long =
+            tracks.sumOf { it.trackTimeMillis ?: 0L } / 60_000L
     }
 
     override fun onCleared() {

@@ -38,9 +38,10 @@ class TrackAdapter(
             .override(100, 100)
             .into(holder.trackImage)
         holder.itemView.setOnClickListener { onTrackClick(track) }
+
         holder.itemView.setOnLongClickListener {
             onTrackLongClick?.invoke(track)
-            true
+            onTrackLongClick != null
         }
     }
 
@@ -60,6 +61,11 @@ class TrackAdapter(
 }
 
 class TrackDiffCallback : DiffUtil.ItemCallback<Track>() {
-    override fun areItemsTheSame(oldItem: Track, newItem: Track) = oldItem.trackId == newItem.trackId
-    override fun areContentsTheSame(oldItem: Track, newItem: Track) = oldItem == newItem
+    override fun areItemsTheSame(oldItem: Track, newItem: Track): Boolean {
+        return oldItem.trackId == newItem.trackId
+    }
+
+    override fun areContentsTheSame(oldItem: Track, newItem: Track): Boolean {
+        return oldItem == newItem
+    }
 }
