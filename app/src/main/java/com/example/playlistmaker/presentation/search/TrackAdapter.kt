@@ -17,41 +17,39 @@ import java.util.Locale
 import java.util.TimeZone
 
 class TrackAdapter(
-    private val onTrackClick: (Track) -> Unit
+    private val onTrackClick: (Track) -> Unit,
+    private val onTrackLongClick: ((Track) -> Unit)? = null
 ) : ListAdapter<Track, TrackAdapter.TrackViewHolder>(TrackDiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TrackViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_track, parent, false)
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.item_track, parent, false)
         return TrackViewHolder(view)
     }
 
     override fun onBindViewHolder(holder: TrackViewHolder, position: Int) {
         val track = getItem(position)
-
         holder.trackName.text = track.trackName
         holder.artistName.text = track.artistName
         holder.trackDuration.text = formatDuration(track.trackTimeMillis)
-
         Glide.with(holder.itemView.context)
             .load(track.artworkUrl100)
             .centerCrop()
             .placeholder(R.drawable.ic_placeholder)
-            .override(100, 100) // ✅ ДОБАВИТЬ: ограничить размер
+            .override(100, 100)
             .into(holder.trackImage)
+        holder.itemView.setOnClickListener { onTrackClick(track) }
 
-        holder.itemView.setOnClickListener {
-            onTrackClick(track)
+        holder.itemView.setOnLongClickListener {
+            onTrackLongClick?.invoke(track)
+            onTrackLongClick != null
         }
     }
 
     private fun formatDuration(millis: Long?): String {
         if (millis == null) return "00:00"
-
-        val dateFormat = SimpleDateFormat("mm:ss", Locale.getDefault())
-        dateFormat.timeZone = TimeZone.getTimeZone("UTC")
-
-        return dateFormat.format(Date(millis))
+        val fmt = SimpleDateFormat("mm:ss", Locale.getDefault())
+        fmt.timeZone = TimeZone.getTimeZone("UTC")
+        return fmt.format(Date(millis))
     }
 
     class TrackViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -63,7 +61,6 @@ class TrackAdapter(
 }
 
 class TrackDiffCallback : DiffUtil.ItemCallback<Track>() {
-
     override fun areItemsTheSame(oldItem: Track, newItem: Track): Boolean {
         return oldItem.trackId == newItem.trackId
     }

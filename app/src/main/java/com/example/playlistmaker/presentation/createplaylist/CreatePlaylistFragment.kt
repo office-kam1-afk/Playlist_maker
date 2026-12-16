@@ -20,9 +20,8 @@ import com.google.android.material.textfield.TextInputEditText
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class CreatePlaylistFragment : Fragment() {
-
     private val viewModel: CreatePlaylistViewModel by viewModel()
-
+    private lateinit var toolbar: Toolbar
     private lateinit var coverContainer: View
     private lateinit var coverPlaceholder: View
     private lateinit var coverImage: View
@@ -33,22 +32,16 @@ class CreatePlaylistFragment : Fragment() {
     private val photoPickerLauncher = registerForActivityResult(
         ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
-        if (uri != null) {
-            viewModel.onCoverPicked(uri.toString())
-        }
+        if (uri != null) viewModel.onCoverPicked(uri.toString())
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        return inflater.inflate(R.layout.fragment_create_playlist, container, false)
-    }
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
+        inflater.inflate(R.layout.fragment_create_playlist, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         initViews(view)
+        applyEditModeIfRequested()
         restoreState()
         initListeners()
         observeViewModel()
@@ -56,15 +49,28 @@ class CreatePlaylistFragment : Fragment() {
     }
 
     private fun initViews(view: View) {
-        val toolbar = view.findViewById<Toolbar>(R.id.toolbar)
+        toolbar = view.findViewById(R.id.toolbar)
         toolbar.setNavigationOnClickListener { handleBack() }
-
         coverContainer = view.findViewById(R.id.coverContainer)
         coverPlaceholder = view.findViewById(R.id.coverPlaceholder)
         coverImage = view.findViewById(R.id.coverImage)
         nameInput = view.findViewById(R.id.nameInput)
         descriptionInput = view.findViewById(R.id.descriptionInput)
         createButton = view.findViewById(R.id.createButton)
+    }
+
+    private fun applyEditModeIfRequested() {
+        val id = arguments?.getLong("playlistId") ?: 0L
+        if (id != 0L) {
+            viewModel.setEditMode(
+                playlistId = id,
+                name = arguments?.getString("playlistName"),
+                description = arguments?.getString("playlistDescription"),
+                coverPath = arguments?.getString("playlistCoverPath")
+            )
+            toolbar.title = "Редактировать"
+            createButton.text = "Сохранить"
+        }
     }
 
     private fun restoreState() {
@@ -77,37 +83,24 @@ class CreatePlaylistFragment : Fragment() {
 
     private fun initListeners() {
         coverContainer.setOnClickListener {
-            photoPickerLauncher.launch(
-                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-            )
+            photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
-
         nameInput.doAfterTextChangedCompat { text ->
             viewModel.onNameChanged(text)
             updateCreateButtonEnabled()
         }
-        descriptionInput.doAfterTextChangedCompat { text ->
-            viewModel.onDescriptionChanged(text)
-        }
-
-        createButton.setOnClickListener {
-            if (viewModel.isCreateEnabled()) viewModel.createPlaylist()
-        }
+        descriptionInput.doAfterTextChangedCompat { text -> viewModel.onDescriptionChanged(text) }
+        createButton.setOnClickListener { if (viewModel.isCreateEnabled()) viewModel.createPlaylist() }
     }
 
     private fun observeViewModel() {
-        viewModel.state.observe(viewLifecycleOwner) { state ->
-            renderCover(state.coverUri)
-        }
-
+        viewModel.state.observe(viewLifecycleOwner) { renderCover(it.coverUri) }
         viewModel.isCreated.observe(viewLifecycleOwner) { created ->
             if (created) {
                 val name = viewModel.getCreatedName()
-                Toast.makeText(
-                    requireContext(),
-                    getString(R.string.playlist_created_toast, name),
-                    Toast.LENGTH_SHORT
-                ).show()
+                val msg = if (viewModel.isEditMode) "Плейлист $name обновлён"
+                else getString(R.string.playlist_created_toast, name)
+                Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
                 viewModel.resetCreated()
                 findNavController().navigateUp()
             }
@@ -116,9 +109,8 @@ class CreatePlaylistFragment : Fragment() {
 
     private fun renderCover(uri: String?) {
         if (uri != null) {
-            Glide.with(this)
-                .load(uri)
-                .centerCrop()
+            Glide.with(this).load(uri).centerCrop()
+                .placeholder(R.drawable.ic_placeholder)
                 .into(coverImage as android.widget.ImageView)
             coverImage.visibility = View.VISIBLE
             coverPlaceholder.visibility = View.GONE
@@ -133,21 +125,23 @@ class CreatePlaylistFragment : Fragment() {
     }
 
     private fun setupBackHandling() {
-        val callback = object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() = handleBack()
-        }
-        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, callback)
+        requireActivity().onBackPressedDispatcher.addCallback(
+            viewLifecycleOwner,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() = handleBack()
+            }
+        )
     }
 
     private fun handleBack() {
-        if (viewModel.isDirty) {
+        if (viewModel.isEditMode) {
+            findNavController().navigateUp()
+        } else if (viewModel.isDirty) {
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.finish_creation_title)
                 .setMessage(R.string.finish_creation_message)
-                .setNegativeButton(R.string.cancel) { dialog, _ -> dialog.dismiss() }
-                .setPositiveButton(R.string.finish) { _, _ ->
-                    findNavController().navigateUp()
-                }
+                .setNegativeButton(R.string.cancel) { d, _ -> d.dismiss() }
+                .setPositiveButton(R.string.finish) { _, _ -> findNavController().navigateUp() }
                 .show()
         } else {
             findNavController().navigateUp()
@@ -155,9 +149,7 @@ class CreatePlaylistFragment : Fragment() {
     }
 }
 
-private inline fun TextInputEditText.doAfterTextChangedCompat(
-    crossinline action: (String) -> Unit
-) {
+private inline fun TextInputEditText.doAfterTextChangedCompat(crossinline action: (String) -> Unit) {
     addTextChangedListener(object : android.text.TextWatcher {
         override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}

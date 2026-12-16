@@ -67,11 +67,11 @@ class SearchFragment : Fragment() {
 
     private fun initAdapters() {
         historyRecyclerView.layoutManager = LinearLayoutManager(requireContext())
-        historyAdapter = TrackAdapter { track -> onTrackClicked(track) }
+        historyAdapter = TrackAdapter(onTrackClick = { track -> onTrackClicked(track) })
         historyRecyclerView.adapter = historyAdapter
 
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
-        searchAdapter = TrackAdapter { track -> onTrackClicked(track) }
+        searchAdapter = TrackAdapter(onTrackClick = { track -> onTrackClicked(track) })
         recyclerView.adapter = searchAdapter
     }
 

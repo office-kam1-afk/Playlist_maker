@@ -101,7 +101,10 @@ class PlayerViewModel(
     }
 
     fun consumePlaylistAddResult() {
-        _playlistAddResult.value = null
+
+        if (_playlistAddResult.value != null) {
+            _playlistAddResult.value = null
+        }
     }
 
     fun onPlayPauseClicked() {

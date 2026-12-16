@@ -6,10 +6,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.playlistmaker.domain.interactor.PlaylistInteractor
 import kotlinx.coroutines.launch
+
 class PlaylistsViewModel(
     private val playlistInteractor: PlaylistInteractor
 ) : ViewModel() {
-
     private val _screenState = MutableLiveData<PlaylistsScreenState>(PlaylistsScreenState.Empty)
     val screenState: LiveData<PlaylistsScreenState> = _screenState
 

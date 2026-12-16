@@ -4,6 +4,7 @@ import com.example.playlistmaker.presentation.createplaylist.CreatePlaylistViewM
 import com.example.playlistmaker.presentation.library.favorites.FavoritesViewModel
 import com.example.playlistmaker.presentation.library.playlists.PlaylistsViewModel
 import com.example.playlistmaker.presentation.player.PlayerViewModel
+import com.example.playlistmaker.presentation.playlist.PlaylistViewModel
 import com.example.playlistmaker.presentation.search.SearchViewModel
 import com.example.playlistmaker.presentation.settings.SettingsViewModel
 import org.koin.androidx.viewmodel.dsl.viewModel
@@ -16,4 +17,5 @@ val viewModelModule = module {
     viewModel { PlaylistsViewModel(get()) }
     viewModel { FavoritesViewModel(get()) }
     viewModel { CreatePlaylistViewModel(get()) }
+    viewModel { PlaylistViewModel(get()) }
 }
