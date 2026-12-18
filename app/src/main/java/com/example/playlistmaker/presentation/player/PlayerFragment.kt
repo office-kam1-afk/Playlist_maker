@@ -29,8 +29,7 @@ class PlayerFragment : Fragment() {
 
     private val viewModel: PlayerViewModel by viewModel()
 
-    // ИЗМЕНЕНО: тип ImageView → PlaybackButtonView.
-    // Класс лежит в этом же пакете, поэтому импорт не нужен.
+
     private lateinit var playPauseButton: PlaybackButtonView
 
     private lateinit var favoriteButton: ImageView
@@ -76,7 +75,7 @@ class PlayerFragment : Fragment() {
     }
 
     private fun initViews(view: View) {
-        // findViewById вернёт PlaybackButtonView — id в XML сохранён прежний
+
         playPauseButton = view.findViewById(R.id.play_pause_button)
         favoriteButton = view.findViewById(R.id.favorite_button)
         addToPlaylistButton = view.findViewById(R.id.add_to_playlist)
@@ -105,8 +104,7 @@ class PlayerFragment : Fragment() {
     }
 
     private fun initListeners() {
-        // Не меняется: PlaybackButtonView вызывает performClick() на ACTION_UP,
-        // поэтому стандартный OnClickListener срабатывает как раньше
+
         playPauseButton.setOnClickListener { viewModel.onPlayPauseClicked() }
         favoriteButton.setOnClickListener { viewModel.onFavoriteClicked() }
         addToPlaylistButton.setOnClickListener { togglePlaylistSheet() }
@@ -165,10 +163,7 @@ class PlayerFragment : Fragment() {
             }
             if (state.isTrackLoaded && state.track != null) renderTrackInfo(state.track)
 
-            // ИЗМЕНЕНО: было playPauseButton.setImageResource(if (state.isPlaying) ...)
-            // Теперь состояние кнопки задаётся публичным методом кастомной View.
-            // Сюда же прилетает isPlaying = false после завершения трека
-            // (setOnCompletionListener → stopPlayback() во ViewModel).
+
             playPauseButton.setPlaying(state.isPlaying)
 
             progressText.text = state.progressText

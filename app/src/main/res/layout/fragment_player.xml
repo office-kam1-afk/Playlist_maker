@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="?attr/colorSurface">
 
-    <!-- ===== Контент экрана «Аудиоплеер» ===== -->
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -91,10 +91,7 @@
                 android:layout_height="0dp"
                 android:layout_weight="1" />
 
-            <!-- ИЗМЕНЕНО: вместо ImageView — кастомный PlaybackButtonView.
-                 Изображения состояний передаются через кастомные атрибуты.
-                 android:src, app:tint и android:scaleType убраны — это атрибуты ImageView,
-                 тинт под тему теперь делает сама View. -->
+
             <com.example.playlistmaker.presentation.player.PlaybackButtonView
                 android:id="@+id/play_pause_button"
                 android:layout_width="100dp"
