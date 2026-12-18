@@ -10,8 +10,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?attr/colorSurface"
-        android:fillViewport="true">
+        android:background="?attr/colorSurface">
 
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
@@ -83,8 +82,8 @@
                 android:layout_height="56dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Добавить в плейлист"
-                android:src="@drawable/ic_playlist"
                 android:scaleType="fitXY"
+                android:src="@drawable/ic_playlist"
                 app:tint="?attr/colorOnSurface" />
 
             <View
@@ -92,15 +91,18 @@
                 android:layout_height="0dp"
                 android:layout_weight="1" />
 
-            <ImageView
+            <!-- ИЗМЕНЕНО: вместо ImageView — кастомный PlaybackButtonView.
+                 Изображения состояний передаются через кастомные атрибуты.
+                 android:src, app:tint и android:scaleType убраны — это атрибуты ImageView,
+                 тинт под тему теперь делает сама View. -->
+            <com.example.playlistmaker.presentation.player.PlaybackButtonView
                 android:id="@+id/play_pause_button"
                 android:layout_width="100dp"
                 android:layout_height="100dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Воспроизвести"
-                android:scaleType="fitXY"
-                android:src="@drawable/ic_play"
-                app:tint="?attr/colorOnSurface" />
+                app:playIcon="@drawable/ic_play"
+                app:pauseIcon="@drawable/ic_pause" />
 
             <View
                 android:layout_width="0dp"
@@ -111,11 +113,12 @@
                 android:id="@+id/favorite_button"
                 android:layout_width="56dp"
                 android:layout_height="56dp"
-                android:scaleType="fitXY"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="В избранное"
+                android:scaleType="fitXY"
                 android:src="@drawable/ic_like"
                 app:tint="?attr/colorOnSurface" />
+
         </LinearLayout>
 
         <TextView
@@ -268,17 +271,19 @@
                     android:textColor="?attr/colorOnSurface"
                     android:textSize="13sp" />
             </LinearLayout>
+
         </LinearLayout>
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-       <View
+    <View
         android:id="@+id/overlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="#99000000"
         android:visibility="gone" />
 
-     <LinearLayout
+    <LinearLayout
         android:id="@+id/playlistsBottomSheet"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
