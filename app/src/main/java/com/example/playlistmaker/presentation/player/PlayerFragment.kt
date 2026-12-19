@@ -29,7 +29,9 @@ class PlayerFragment : Fragment() {
 
     private val viewModel: PlayerViewModel by viewModel()
 
-    private lateinit var playPauseButton: ImageView
+
+    private lateinit var playPauseButton: PlaybackButtonView
+
     private lateinit var favoriteButton: ImageView
     private lateinit var addToPlaylistButton: ImageView
     private lateinit var progressText: TextView
@@ -45,7 +47,6 @@ class PlayerFragment : Fragment() {
     private lateinit var genreValue: TextView
     private lateinit var countryLabel: TextView
     private lateinit var countryValue: TextView
-
 
     private var overlay: View? = null
     private var bottomSheet: LinearLayout? = null
@@ -74,6 +75,7 @@ class PlayerFragment : Fragment() {
     }
 
     private fun initViews(view: View) {
+
         playPauseButton = view.findViewById(R.id.play_pause_button)
         favoriteButton = view.findViewById(R.id.favorite_button)
         addToPlaylistButton = view.findViewById(R.id.add_to_playlist)
@@ -90,8 +92,6 @@ class PlayerFragment : Fragment() {
         genreValue = view.findViewById(R.id.genre_text)
         countryLabel = view.findViewById(R.id.country_label)
         countryValue = view.findViewById(R.id.country_text)
-
-
         overlay = view.findViewById(R.id.overlay)
         bottomSheet = view.findViewById(R.id.playlistsBottomSheet)
         playlistsRecyclerView = view.findViewById(R.id.playlistsRecyclerView)
@@ -104,12 +104,10 @@ class PlayerFragment : Fragment() {
     }
 
     private fun initListeners() {
+
         playPauseButton.setOnClickListener { viewModel.onPlayPauseClicked() }
         favoriteButton.setOnClickListener { viewModel.onFavoriteClicked() }
-
         addToPlaylistButton.setOnClickListener { togglePlaylistSheet() }
-
-
         newPlaylistButton?.setOnClickListener {
             bottomSheetBehavior?.state = BottomSheetBehavior.STATE_HIDDEN
             findNavController().navigate(R.id.action_playerFragment_to_createPlaylistFragment)
@@ -129,7 +127,6 @@ class PlayerFragment : Fragment() {
         bottomSheetBehavior = BottomSheetBehavior.from(sheet).apply {
             state = BottomSheetBehavior.STATE_HIDDEN
         }
-
         bottomSheetBehavior?.addBottomSheetCallback(
             object : BottomSheetBehavior.BottomSheetCallback() {
                 override fun onStateChanged(bottomSheet: View, newState: Int) {
@@ -144,7 +141,6 @@ class PlayerFragment : Fragment() {
                 }
 
                 override fun onSlide(bottomSheet: View, slideOffset: Float) {
-
                     overlay?.alpha = slideOffset.coerceIn(0f, 1f)
                 }
             }
@@ -167,9 +163,9 @@ class PlayerFragment : Fragment() {
             }
             if (state.isTrackLoaded && state.track != null) renderTrackInfo(state.track)
 
-            playPauseButton.setImageResource(
-                if (state.isPlaying) R.drawable.ic_pause else R.drawable.ic_play
-            )
+
+            playPauseButton.setPlaying(state.isPlaying)
+
             progressText.text = state.progressText
 
             if (state.isFavorite) {
@@ -188,11 +184,8 @@ class PlayerFragment : Fragment() {
         viewModel.playlists.observe(viewLifecycleOwner) { playlists ->
             playlistBottomSheetAdapter?.submitList(playlists)
         }
-
         viewModel.playlistAddResult.observe(viewLifecycleOwner) { result ->
-
             if (result == null) return@observe
-
             when (result) {
                 is PlaylistAddResult.Added -> {
                     Toast.makeText(
@@ -210,7 +203,6 @@ class PlayerFragment : Fragment() {
                     ).show()
                 }
             }
-
             viewModel.consumePlaylistAddResult()
         }
     }
@@ -224,6 +216,7 @@ class PlayerFragment : Fragment() {
     private fun renderTrackInfo(track: Track) {
         trackNameText.text = track.trackName
         artistNameText.text = track.artistName
+
         val totalSeconds = track.trackTimeMillis?.div(1000) ?: 0
         durationValue.text = String.format(
             Locale.getDefault(),
@@ -231,6 +224,7 @@ class PlayerFragment : Fragment() {
             totalSeconds / 60,
             totalSeconds % 60
         )
+
         loadCover(track.artworkUrl100)
         setupOptionalField(albumLabel, albumValue, track.collectionName)
         setupYearField(yearLabel, yearValue, track.releaseDate)
