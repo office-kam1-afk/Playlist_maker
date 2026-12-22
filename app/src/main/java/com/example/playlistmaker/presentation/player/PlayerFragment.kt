@@ -1,7 +1,12 @@
 package com.example.playlistmaker.presentation.player
 
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.ServiceConnection
 import android.content.res.ColorStateList
 import android.os.Bundle
+import android.os.IBinder
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
@@ -19,7 +24,9 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.RequestOptions
 import com.example.playlistmaker.R
+import com.example.playlistmaker.data.service.AudioPlayerService
 import com.example.playlistmaker.domain.entity.Track
+import com.example.playlistmaker.domain.interactor.IAudioPlayer
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.button.MaterialButton
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -29,9 +36,7 @@ class PlayerFragment : Fragment() {
 
     private val viewModel: PlayerViewModel by viewModel()
 
-
     private lateinit var playPauseButton: PlaybackButtonView
-
     private lateinit var favoriteButton: ImageView
     private lateinit var addToPlaylistButton: ImageView
     private lateinit var progressText: TextView
@@ -47,7 +52,6 @@ class PlayerFragment : Fragment() {
     private lateinit var genreValue: TextView
     private lateinit var countryLabel: TextView
     private lateinit var countryValue: TextView
-
     private var overlay: View? = null
     private var bottomSheet: LinearLayout? = null
     private var bottomSheetBehavior: BottomSheetBehavior<LinearLayout>? = null
@@ -55,13 +59,29 @@ class PlayerFragment : Fragment() {
     private var newPlaylistButton: MaterialButton? = null
     private var playlistBottomSheetAdapter: PlaylistBottomSheetAdapter? = null
 
+
+    private var audioPlayer: IAudioPlayer? = null
+    private var serviceBound = false
+
+    private val serviceConnection = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
+            val binder = service as AudioPlayerService.AudioPlayerBinder
+            audioPlayer = binder.getService()
+            serviceBound = true
+            viewModel.setAudioPlayer(audioPlayer!!)
+        }
+
+        override fun onServiceDisconnected(name: ComponentName?) {
+            audioPlayer = null
+            serviceBound = false
+        }
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View {
-        return inflater.inflate(R.layout.fragment_player, container, false)
-    }
+    ): View = inflater.inflate(R.layout.fragment_player, container, false)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -71,11 +91,46 @@ class PlayerFragment : Fragment() {
         setupBottomSheet()
         observeViewModel()
         observePlaylists()
+        bindAudioService()
         viewModel.initTrack(getTrackFromArgs())
     }
 
-    private fun initViews(view: View) {
+    override fun onStart() {
+        super.onStart()
+        viewModel.onAppForeground()
+    }
 
+    override fun onStop() {
+        super.onStop()
+        viewModel.onAppBackground()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        unbindAudioService()
+    }
+
+       private fun bindAudioService() {
+        val intent = Intent(requireContext(), AudioPlayerService::class.java).apply {
+            val track = getTrackFromArgs()
+            putExtra(AudioPlayerService.EXTRA_TRACK_ID, track.trackId ?: 0L)
+            putExtra(AudioPlayerService.EXTRA_TRACK_NAME, track.trackName)
+            putExtra(AudioPlayerService.EXTRA_ARTIST_NAME, track.artistName)
+            putExtra(AudioPlayerService.EXTRA_PREVIEW_URL, track.previewUrl)
+        }
+        requireContext().bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
+    }
+
+    private fun unbindAudioService() {
+        if (serviceBound) {
+            requireContext().unbindService(serviceConnection)
+            serviceBound = false
+            audioPlayer = null
+        }
+    }
+
+
+    private fun initViews(view: View) {
         playPauseButton = view.findViewById(R.id.play_pause_button)
         favoriteButton = view.findViewById(R.id.favorite_button)
         addToPlaylistButton = view.findViewById(R.id.add_to_playlist)
@@ -104,7 +159,6 @@ class PlayerFragment : Fragment() {
     }
 
     private fun initListeners() {
-
         playPauseButton.setOnClickListener { viewModel.onPlayPauseClicked() }
         favoriteButton.setOnClickListener { viewModel.onFavoriteClicked() }
         addToPlaylistButton.setOnClickListener { togglePlaylistSheet() }
@@ -117,13 +171,11 @@ class PlayerFragment : Fragment() {
     private fun setupBottomSheet() {
         val sheet = bottomSheet ?: return
         val recyclerView = playlistsRecyclerView ?: return
-
         playlistBottomSheetAdapter = PlaylistBottomSheetAdapter { playlist ->
             viewModel.addTrackToPlaylist(playlist)
         }
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         recyclerView.adapter = playlistBottomSheetAdapter
-
         bottomSheetBehavior = BottomSheetBehavior.from(sheet).apply {
             state = BottomSheetBehavior.STATE_HIDDEN
         }
@@ -131,12 +183,8 @@ class PlayerFragment : Fragment() {
             object : BottomSheetBehavior.BottomSheetCallback() {
                 override fun onStateChanged(bottomSheet: View, newState: Int) {
                     when (newState) {
-                        BottomSheetBehavior.STATE_HIDDEN -> {
-                            overlay?.visibility = View.GONE
-                        }
-                        else -> {
-                            overlay?.visibility = View.VISIBLE
-                        }
+                        BottomSheetBehavior.STATE_HIDDEN -> overlay?.visibility = View.GONE
+                        else -> overlay?.visibility = View.VISIBLE
                     }
                 }
 
@@ -162,12 +210,8 @@ class PlayerFragment : Fragment() {
                 Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
             }
             if (state.isTrackLoaded && state.track != null) renderTrackInfo(state.track)
-
-
             playPauseButton.setPlaying(state.isPlaying)
-
             progressText.text = state.progressText
-
             if (state.isFavorite) {
                 favoriteButton.setImageResource(R.drawable.ic_like_on)
                 favoriteButton.imageTintList = null
@@ -216,7 +260,6 @@ class PlayerFragment : Fragment() {
     private fun renderTrackInfo(track: Track) {
         trackNameText.text = track.trackName
         artistNameText.text = track.artistName
-
         val totalSeconds = track.trackTimeMillis?.div(1000) ?: 0
         durationValue.text = String.format(
             Locale.getDefault(),
@@ -224,7 +267,6 @@ class PlayerFragment : Fragment() {
             totalSeconds / 60,
             totalSeconds % 60
         )
-
         loadCover(track.artworkUrl100)
         setupOptionalField(albumLabel, albumValue, track.collectionName)
         setupYearField(yearLabel, yearValue, track.releaseDate)
@@ -284,10 +326,5 @@ class PlayerFragment : Fragment() {
             country = args.getString("country"),
             previewUrl = args.getString("previewUrl")
         )
-    }
-
-    override fun onPause() {
-        super.onPause()
-        viewModel.pauseForLifecycle()
     }
 }
